@@ -1,0 +1,202 @@
+---
+import BaseLayout from "../layouts/BaseLayout.astro";
+import { fetchPosts } from "../data/mockposts";
+
+const articles = await fetchPosts();
+const leadArticle = articles.find((a) => a.isLead) || articles[0];
+const secondaryArticles = articles.filter((a) => a.slug !== leadArticle.slug);
+---
+
+<BaseLayout title="The Briefing — World Politics, Economics & Business">
+  <section class="front-grid">
+    <!-- Left Rail: Secondary Briefings -->
+    <div class="left-rail">
+      <h2 class="section-label">In Brief</h2>
+      {secondaryArticles.slice(0, 2).map((article) => (
+        <article class="brief-card">
+          <span class="kicker">{article.kicker}</span>
+          <h3 class="brief-title">
+            <a href={`/article/${article.slug}`}>{article.title}</a>
+          </h3>
+          <p class="brief-excerpt">{article.excerpt}</p>
+          <div class="meta">{article.category} · {article.readTime}</div>
+        </article>
+      ))}
+    </div>
+
+    <!-- Center Lead Story -->
+    <article class="lead-story">
+      {leadArticle.imageUrl && (
+        <a href={`/article/${leadArticle.slug}`} class="lead-image-wrap">
+          <img src={leadArticle.imageUrl} alt={leadArticle.title} loading="eager" />
+        </a>
+      )}
+      <span class="kicker">{leadArticle.kicker}</span>
+      <h1 class="lead-title">
+        <a href={`/article/${leadArticle.slug}`}>{leadArticle.title}</a>
+      </h1>
+      <p class="lead-excerpt">{leadArticle.excerpt}</p>
+      <div class="meta">{leadArticle.category} · {leadArticle.date} · {leadArticle.readTime}</div>
+    </article>
+
+    <!-- Right Rail: Leaders & Analysis -->
+    <aside class="right-rail">
+      <h2 class="section-label">Leaders &amp; Analysis</h2>
+      {secondaryArticles.slice(2).map((article) => (
+        <article class="brief-card">
+          <span class="kicker">{article.kicker}</span>
+          <h3 class="brief-title">
+            <a href={`/article/${article.slug}`}>{article.title}</a>
+          </h3>
+          <p class="brief-excerpt">{article.excerpt}</p>
+          <div class="meta">{article.readTime}</div>
+        </article>
+      ))}
+    </aside>
+  </section>
+
+  <!-- Category Strip -->
+  <section class="category-strip">
+    <h2 class="section-label">Latest Across Sections</h2>
+    <div class="strip-grid">
+      {articles.map((article) => (
+        <article class="strip-card" id={article.category.toLowerCase().replace(/[^a-z0-9]+/g, "-")}>
+          <span class="kicker">{article.category}</span>
+          <h3 class="strip-title">
+            <a href={`/article/${article.slug}`}>{article.title}</a>
+          </h3>
+          <p class="brief-excerpt">{article.excerpt}</p>
+        </article>
+      ))}
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .section-label {
+    font-family: var(--font-sans);
+    font-size: 0.75rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    border-top: 2px solid var(--color-border-dark);
+    padding-top: 0.5rem;
+    margin: 0 0 1rem 0;
+  }
+
+  /* 3-Column Editorial Front Grid */
+  .front-grid {
+    display: grid;
+    grid-template-columns: 1fr 1.65fr 1fr;
+    gap: 1.75rem;
+    padding-bottom: 2.25rem;
+    border-bottom: 1px solid var(--color-border-dark);
+  }
+
+  .left-rail {
+    border-right: 1px solid var(--color-border);
+    padding-right: 1.5rem;
+  }
+
+  .right-rail {
+    border-left: 1px solid var(--color-border);
+    padding-left: 1.5rem;
+  }
+
+  .lead-image-wrap {
+    display: block;
+    margin-bottom: 1rem;
+  }
+
+  .lead-image-wrap img {
+    width: 100%;
+    height: auto;
+    display: block;
+    aspect-ratio: 16 / 10;
+    object-fit: cover;
+  }
+
+  .lead-title {
+    font-family: var(--font-serif);
+    font-size: 2rem;
+    line-height: 1.2;
+    margin: 0.25rem 0 0.75rem 0;
+    font-weight: 700;
+  }
+
+  .lead-excerpt {
+    font-family: var(--font-serif);
+    font-size: 1.05rem;
+    color: #2b2b2b;
+    line-height: 1.55;
+    margin: 0;
+  }
+
+  .brief-card {
+    padding-bottom: 1.15rem;
+    margin-bottom: 1.15rem;
+    border-bottom: 1px solid var(--color-border);
+  }
+
+  .brief-card:last-child {
+    border-bottom: none;
+    margin-bottom: 0;
+    padding-bottom: 0;
+  }
+
+  .brief-title {
+    font-family: var(--font-serif);
+    font-size: 1.1rem;
+    line-height: 1.3;
+    margin: 0.2rem 0 0.45rem 0;
+    font-weight: 700;
+  }
+
+  .brief-excerpt {
+    font-size: 0.9rem;
+    color: var(--color-muted);
+    margin: 0;
+    line-height: 1.45;
+  }
+
+  /* Bottom Category Strip */
+  .category-strip {
+    margin-top: 2rem;
+  }
+
+  .strip-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+    gap: 1.5rem;
+  }
+
+  .strip-card {
+    border-top: 1px solid var(--color-border);
+    padding-top: 0.85rem;
+  }
+
+  .strip-title {
+    font-family: var(--font-serif);
+    font-size: 1rem;
+    line-height: 1.35;
+    margin: 0.2rem 0 0.45rem 0;
+  }
+
+  @media (max-width: 900px) {
+    .front-grid {
+      grid-template-columns: 1fr;
+    }
+
+    .lead-story {
+      order: -1;
+      border-bottom: 1px solid var(--color-border);
+      padding-bottom: 1.5rem;
+    }
+
+    .left-rail,
+    .right-rail {
+      border: none;
+      padding: 0;
+    }
+  }
+</style>
